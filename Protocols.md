@@ -52,8 +52,9 @@ Raw ICMP echo request, done by a native C addon.
 pf.watch({ protocol: "ping", url: "1.1.1.1" });
 ```
 
-- **Linux only** for now
-- **IP addresses only**, hostnames are not resolved
-- Works without root on most systems
+- Linux, macOS and Windows
+- IPv4, IPv6 or a hostname (resolved with the OS resolver before each probe)
+- No root or Administrator rights on macOS and Windows, and on most Linux systems
+- For TTL, hops, loss and jitter use the standalone [[Ping-API]]
 
 Full details: [[ICMP-Ping]].

@@ -4,13 +4,16 @@
 - [[Getting-Started]]
 - [[Protocols]]
 - [[Events]]
+- [[Platform-Support]]
 
 **ICMP**
 
 - [[ICMP-Ping]]
+- [[Ping-API]]
 - [[Native-Addon]]
 
-**Help**
+**Project**
 
+- [[Testing]]
 - [[Troubleshooting]]
 - [[Roadmap]]

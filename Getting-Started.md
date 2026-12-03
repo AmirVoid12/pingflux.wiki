@@ -5,9 +5,9 @@
 | Requirement | Details |
 |---|---|
 | Node.js | 16 or newer |
-| OS (all protocols except `ping`) | Linux, macOS, Windows |
-| OS (`ping` / ICMP) | **Linux only** for now |
-| Build tools (only if no prebuilt binary matches) | `gcc`, `make`, `python3` |
+| OS | Linux, macOS, Windows (all protocols, including `ping`). See [[Platform-Support]] |
+| Prebuilt binaries | `linux-x64`, `linux-arm64`, `darwin-arm64`, `darwin-x64`, `win32-x64` |
+| Build tools (only if no prebuilt binary matches) | Linux: `gcc`, `make`, `python3`. macOS: Xcode Command Line Tools, `python3`. Windows: Visual Studio Build Tools (C++), `python3` |
 
 ## Install
 
@@ -15,7 +15,7 @@
 npm install pingflux
 ```
 
-The package includes a small native C addon for ICMP. On Linux, `node-gyp-build` uses a prebuilt binary when one matches your platform. Otherwise it compiles the addon from source during install.
+The package includes a small native C addon for ICMP. `node-gyp-build` uses a prebuilt binary when one matches your platform. Otherwise it compiles the addon from source during install.
 
 ## Your first monitor
 

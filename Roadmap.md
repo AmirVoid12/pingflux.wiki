@@ -3,22 +3,21 @@
 ## Done
 
 - [x] `http`, `https`, `tcp`, `udp`, `dns` probes
-- [x] Event system: `up`, `down`, `slow`, `probe_error`
-- [x] Native ICMP addon in C for Linux
-- [x] IPv4 and IPv6 ICMP
+- [x] Events: `up`, `down`, `slow`, `probe_error`, `change`
+- [x] Native ICMP addon in C: IPv4 and IPv6
 - [x] Unprivileged ping through `SOCK_DGRAM`, with `SOCK_RAW` fallback
 - [x] Destination Unreachable and Time Exceeded detection
-
-## In progress
-
-- [ ] Prebuilt binaries for Linux (`x64`, `arm64`, musl)
-- [ ] Wire the native addon into the public `ping` probe options (`timeout`, `count`, `ttl`)
+- [x] **Windows** backend (`IcmpSendEcho`)
+- [x] **macOS** backend: Apple's unprivileged datagram ICMP socket, TTL from the IP header, strict reply matching
+- [x] Hostname resolution for `ping`
+- [x] Standalone `ping()` with ttl, hops and loss / jitter statistics, see [[Ping-API]]
+- [x] `interface` option: Apple `IP_BOUND_IF` / Linux `SO_BINDTODEVICE`
+- [x] Prebuilt binaries for Linux, macOS and Windows
+- [x] CI on Linux, macOS and Windows; tag-driven release to npm
 
 ## Planned
 
-- [ ] macOS support for ICMP
-- [ ] Windows support for ICMP
-- [ ] Hostname resolution for `ping`
-- [ ] Expose `ttl`, `hops` and multi-packet `stats` in the public event
-
-Windows and macOS are blocked at install time (`"os": ["linux"]`) until they are supported.
+- [ ] Interface binding on Windows
+- [ ] Prebuilt binaries for Linux musl (Alpine) and Windows arm64
+- [ ] Expose `ttl`, `hops` and multi-packet `stats` in the monitor events
+- [ ] Traceroute built on the `ttl` option

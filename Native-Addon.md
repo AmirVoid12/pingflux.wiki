@@ -6,31 +6,51 @@ The ICMP probe is a small C addon built with N-API. It is ABI-stable, so one com
 
 | File | Role |
 |---|---|
-| `native/src/addon.c` | N-API binding, async work, building the result object |
-| `native/src/socket.c` / `socket.h` | Open socket (DGRAM then RAW), send, receive, timeout, TTL |
+| `native/src/addon.c` | N-API binding, async work, result object, statistics. Platform independent |
+| `native/src/platform.h` | The `platform_ping()` interface every OS implements |
+| `native/src/ping_posix.c` | Linux **and** macOS backend: send, wait, match replies |
+| `native/src/socket.c` / `socket.h` | Open socket (DGRAM, then RAW), send, receive, timeout, TTL, interface binding. Holds the Linux / Apple differences |
 | `native/src/icmp.c` / `icmp.h` | Build echo packets, parse replies, map ICMP errors to reasons |
-| `binding.gyp` | node-gyp build configuration |
+| `native/src/ping_win.c` | Windows backend (`IcmpSendEcho`, `Icmp6SendEcho2`) |
+| `native/test/icmp_test.c` | Unit test for the reply parser |
+| `binding.gyp` | node-gyp build configuration per OS |
 | `src/utils/probes/ping.ts` | Loads the addon, detects IP version, humanizes errors |
-| `src/probes/ping.ts` | `pingProbe()` used by the monitor |
-| `test-icmp.js` | Manual smoke test for the addon |
+| `src/probes/ping.ts` | `pingProbe()` for the monitor and the standalone `ping()` |
+| `scripts/icmp-smoke.js` | Manual check against the real network |
+| `scripts/native-tests.js` | Builds and runs the parser unit test |
+
+## Where the platform differences live
+
+| Difference | Where | How |
+|---|---|---|
+| IPv4 reply starts with the IP header on macOS datagram sockets | `socket.h` | `ICMP_V4_DGRAM_HAS_IP_HEADER`, `__APPLE__` |
+| `sockaddr` needs `sin_len` / `sin6_len` | `socket.c` | `#ifdef __APPLE__` |
+| ICMPv6 checksum is kernel-computed on Apple | `socket.c` | `IPV6_CHECKSUM` skipped on Apple |
+| Interface binding | `socket.c` | `IP_BOUND_IF` on Apple, `SO_BINDTODEVICE` on Linux |
+| POSIX feature macros hide BSD types on Darwin | `ping_posix.c` | `_POSIX_C_SOURCE` defined on Linux only |
+| macOS delivers all ICMP to every datagram socket | `ping_posix.c`, `icmp.c` | payload and quoted-request checks |
 
 ## Installing
 
-When you run `npm install pingflux`, `node-gyp-build` looks for a binary in this order:
+`node-gyp-build` looks for a binary in this order:
 
 1. `prebuilds/<platform>-<arch>/*.node`, a prebuilt binary
 2. `build/Release/pingflux_icmp.node`, a local build
 
-If neither exists, the install step compiles the addon from source.
+If neither exists, the install step compiles the addon.
 
 ## Building from source
 
-Requirements: `gcc`, `make`, `python3`, Node.js headers (downloaded by node-gyp).
+| OS | Requirements |
+|---|---|
+| Linux | `gcc`, `make`, `python3` |
+| macOS | Xcode Command Line Tools (`xcode-select --install`), `python3` |
+| Windows | Visual Studio Build Tools (Desktop development with C++), `python3` |
 
 ```bash
 git clone https://github.com/AmirVoid12/pingflux.git
 cd pingflux
-npm install
+npm install --include=dev
 npx node-gyp rebuild
 npm run build
 ```
@@ -38,10 +58,9 @@ npm run build
 ## Testing the addon directly
 
 ```bash
-node test-icmp.js
+npm run test:native   # C parser unit test
+npm run smoke         # real network
 ```
-
-It covers IPv4, IPv6, several packets with aggregated stats, an unreachable host, and a low TTL that triggers Time Exceeded.
 
 ```js
 const addon = require("./build/Release/pingflux_icmp.node");
@@ -53,14 +72,15 @@ const result = await addon.pingIcmp(
   1,                  // first sequence number
   2000,               // timeout in ms
   5,                  // packet count (1-64)
-  0                   // ttl, 0 = system default
+  0,                  // ttl, 0 = system default
+  "en0"               // optional: network interface, "" = routing table
 );
 ```
 
 ## Function signature
 
 ```
-pingIcmp(host, ipVersion, id, seq, timeoutMs, count, ttl) -> Promise<Result>
+pingIcmp(host, ipVersion, id, seq, timeoutMs, count, ttl, interface?) -> Promise<Result>
 ```
 
 | Argument | Type | Notes |
@@ -72,6 +92,7 @@ pingIcmp(host, ipVersion, id, seq, timeoutMs, count, ttl) -> Promise<Result>
 | `timeoutMs` | `number` | Per-packet timeout, default 2000 |
 | `count` | `number` | Clamped to 1 through 64, default 1 |
 | `ttl` | `number` | `0` keeps the system default |
+| `interface` | `string` | Optional, at most 31 characters. Empty or omitted = routing table |
 
 ## Prebuilds
 
@@ -81,4 +102,4 @@ Prebuilt binaries are made with `prebuildify` so users do not need a compiler:
 npx prebuildify --napi --strip
 ```
 
-glibc and musl (Alpine) binaries are not compatible with each other, so build both if you want to support Alpine.
+The `Prebuilds` workflow builds `linux-x64`, `linux-arm64`, `win32-x64`, `darwin-arm64` and `darwin-x64`. glibc and musl (Alpine) binaries are not compatible with each other; the shipped Linux ones are glibc.

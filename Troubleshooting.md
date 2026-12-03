@@ -17,13 +17,29 @@ sudo node app.js
 
 Check the current range with `cat /proc/sys/net/ipv4/ping_group_range`. The default `1 0` means nobody is allowed.
 
-## `ICMP (ping) is currently supported on Linux only`
+## `Cannot open ICMP socket — permission denied` on macOS
 
-You are running on Windows or macOS. Use `tcp`, `http`, `https`, `udp` or `dns` there. See [[Roadmap]].
+macOS allows unprivileged ICMP sockets, so a refusal means something blocks them: an App Sandbox, a container, or a security / firewall tool. Run outside the sandbox, or as root (then a raw socket is used).
 
-## `npm install` fails with `EBADPLATFORM`
+## `ping` is not supported on this platform
 
-The package is limited to Linux for now, so npm blocks installation on other systems.
+`ping (ICMP) is supported on Linux, macOS and Windows only`: you are on another OS such as FreeBSD. The other protocols still work.
+
+## macOS: `npm install` fails while compiling
+
+The Xcode Command Line Tools are missing or outdated. Run `xcode-select --install`, then `npm install` again. Prebuilt binaries exist for `darwin-arm64` and `darwin-x64`, so a compile is only needed on other combinations.
+
+## `ERR_BIND_INTERFACE_FAILED:<errno>`
+
+The `interface` option of [[Ping-API]] failed. `ENXIO` (macOS) or `ENODEV` (Linux) means no interface has that name: list yours with `ifconfig` (macOS) or `ip link` (Linux). `EPERM` on Linux means kernel older than 5.7 without `CAP_NET_RAW`.
+
+## `ERR_INTERFACE_UNSUPPORTED`
+
+`interface` was used on Windows, where binding a ping to an interface is not supported.
+
+## macOS: `interface` is set but the packet still takes the VPN
+
+A VPN that uses `includeAllNetworks` overrides socket-level interface binding. This is Apple behaviour, not a pingflux bug.
 
 ## `Failed to load native ICMP addon`
 
@@ -33,9 +49,9 @@ The compiled `.node` file was not found or could not be loaded.
 - Rebuild: `npx node-gyp rebuild`
 - On Alpine (musl), a glibc prebuilt binary will not load. Build from source.
 
-## `Invalid IP — hostname resolution not supported`
+## `DNS lookup failed: ENOTFOUND`
 
-`ping` accepts IP addresses only. Resolve the hostname first, see [[ICMP-Ping]].
+The hostname given to `ping` could not be resolved. Check the spelling and your resolver. IP addresses skip the lookup.
 
 ## `ERR_TIMEOUT`
 
@@ -53,11 +69,11 @@ ping -c 3 1.1.1.1
 
 ## `ERR_SEND_FAILED:101` or `:113`
 
-`101` is network unreachable and `113` is no route to host. Check your network connection and routes.
+On Linux `101` is network unreachable and `113` is no route to host. On macOS the numbers differ (`51` and `65`); the message names the errno, for example `EHOSTUNREACH`. Check your network connection and routes.
 
 ## `ping` works in the terminal but not in pingflux
 
-The system `ping` binary usually has the `cap_net_raw` capability or the setuid bit set, so it works for normal users. Node does not. Use one of the fixes in the first section.
+On Linux the system `ping` binary usually has the `cap_net_raw` capability or the setuid bit set, so it works for normal users. Node does not. Use one of the fixes in the first section.
 
 ## Inside Docker
 
