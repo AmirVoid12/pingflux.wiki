@@ -12,7 +12,7 @@ import { Pingflux } from "pingflux";
 const pf = new Pingflux();
 
 pf.watch({ protocol: "ping", url: "1.1.1.1" });
-pf.watch({ protocol: "ping", url: "example.com" });
+pf.watch({ protocol: "ping", url: "amirvoid12.ir" });
 pf.watch({ protocol: "ping", url: "2606:4700:4700::1111", interval: 3000 });
 
 pf.on("up", (e) => console.log(`${e.target} ${e.latency}ms`));
@@ -28,7 +28,7 @@ pf.on("probe_error", (e) => console.error(`${e.target}: ${e.error}`));
 | IPv6 | `::1` |
 | IPv6 in brackets | `[::1]` |
 | IPv6 in brackets with port (ignored) | `[::1]:80` |
-| Hostname | `example.com`, `localhost` |
+| Hostname | `amirvoid12.ir`, `localhost` |
 
 Hostnames are resolved with the OS resolver (`dns.lookup`) before every probe, so `/etc/hosts` is honoured. If a name has both A and AAAA records, IPv4 is used. The reported latency is the ICMP round trip only; the lookup is not included. The native addon itself accepts IP literals only.
 

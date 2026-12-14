@@ -51,13 +51,13 @@ Values can be written `-c 5`, `-c5` or `--count=5`. Putting an option on the wro
 ## Examples
 
 ```bash
-pingflux ping example.com -c 10 -i 500       # ten packets, half a second apart
+pingflux ping amirvoid12.ir -c 10 -i 500       # ten packets, half a second apart
 pingflux ping ::1 --json                     # IPv6, as JSON
 pingflux ping 1.1.1.1 -c 0                   # until Ctrl+C, then the statistics
 pingflux trace 8.8.8.8 -m 15 -t 800
 pingflux scan 192.168.1.10                   # the common ports
-pingflux scan example.com 22,80,443,8000-8100 --all
-pingflux http https://example.com
+pingflux scan amirvoid12.ir 22,80,443,8000-8100 --all
+pingflux http https://amirvoid12.ir
 ```
 
 ## Exit codes

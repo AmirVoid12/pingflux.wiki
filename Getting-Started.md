@@ -24,9 +24,9 @@ import { Pingflux } from "pingflux";
 
 const pf = new Pingflux();
 
-pf.watch({ protocol: "https", url: "example.com", interval: 10000 });
-pf.watch({ protocol: "tcp",   url: "example.com:443" });
-pf.watch({ protocol: "dns",   url: "example.com" });
+pf.watch({ protocol: "https", url: "amirvoid12.ir", interval: 10000 });
+pf.watch({ protocol: "tcp",   url: "amirvoid12.ir:443" });
+pf.watch({ protocol: "dns",   url: "amirvoid12.ir" });
 
 pf.on("up",          (e) => console.log("UP",    e.target, `${e.latency}ms`));
 pf.on("slow",        (e) => console.log("SLOW",  e.target, `${e.latency}ms`));

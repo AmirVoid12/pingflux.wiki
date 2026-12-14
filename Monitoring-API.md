@@ -6,7 +6,7 @@ Everything on the `Pingflux` object besides `watch()`, `on()` and `stop()`, whic
 import { Pingflux } from "pingflux";
 
 const pf = new Pingflux({ threshold: 500, retry: 2, historySize: 100 });
-pf.watch({ protocol: "https", url: "example.com/health", interval: 10000 });
+pf.watch({ protocol: "https", url: "amirvoid12.ir/projects", interval: 10000 });
 ```
 
 ## Constructor options
@@ -39,7 +39,7 @@ A target can override `threshold`, `retry` and `retryDelay`.
 ### `stats()`
 
 ```ts
-pf.stats("https", "example.com/health");
+pf.stats("https", "amirvoid12.ir/projects");
 // { samples: 50, uptimePercent: 98, min: 41.2, max: 380.5, avg: 63.4,
 //   p50: 55.1, p95: 120.3, p99: 380.5, jitter: 9.8 }
 ```
@@ -54,7 +54,7 @@ Percentiles use the nearest-rank method and look only at probes that succeeded. 
   total: 2,
   byStatus: { up: 1, down: 1, slow: 0, probe_error: 0 },
   targets: [{
-    target: { protocol: "https", url: "example.com/health", ... },
+    target: { protocol: "https", url: "amirvoid12.ir/projects", ... },
     status: "up",
     last: { ...PingfluxEvent },
     history: [ ...PingfluxEvent ],
@@ -67,7 +67,7 @@ Percentiles use the nearest-rank method and look only at probes that succeeded. 
 ### `waitFor()`
 
 ```ts
-await pf.waitFor("https", "example.com/health", "up");
+await pf.waitFor("https", "amirvoid12.ir/projects", "up");
 await pf.waitFor("tcp", "db:5432", ["up", "slow"], { timeout: 10_000, signal: controller.signal });
 ```
 
@@ -100,7 +100,7 @@ http.createServer((req, res) => {
 ```ts
 pf.watch({
   protocol: "https",
-  url: "example.com/health",
+  url: "amirvoid12.ir/projects",
   http: { method: "POST", headers: { "x-key": "k" }, body: "{}", expectStatus: [200, 204],
           expectBody: /ok/, timeout: 5000, minCertDays: 14 },
 });

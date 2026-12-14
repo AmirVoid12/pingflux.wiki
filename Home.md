@@ -17,7 +17,7 @@ import { Pingflux, ping } from "pingflux";
 
 const pf = new Pingflux({ threshold: 500, retry: 2 });
 
-pf.watch({ protocol: "https", url: "example.com" });
+pf.watch({ protocol: "https", url: "amirvoid12.ir" });
 pf.watch({ protocol: "ping", url: "1.1.1.1" });
 
 pf.on("up",   (e) => console.log(`${e.target} is up (${e.latency}ms)`));

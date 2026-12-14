@@ -2,10 +2,10 @@
 
 | Protocol | `url` format | Example | Success condition |
 |---|---|---|---|
-| `http` / `https` | hostname or full URL | `example.com/health` | HTTP status below 400 |
-| `tcp` | `host:port` | `example.com:443` | Connection established |
+| `http` / `https` | hostname or full URL | `amirvoid12.ir/projects` | HTTP status below 400 |
+| `tcp` | `host:port` | `amirvoid12.ir:443` | Connection established |
 | `udp` | `host:port` | `1.1.1.1:53` | A response is received |
-| `dns` | hostname | `example.com` | At least one A/AAAA record found |
+| `dns` | hostname | `amirvoid12.ir` | At least one A/AAAA record found |
 | `ping` | plain IP address | `1.1.1.1` | Matching ICMP echo reply received |
 
 ## http / https
@@ -13,7 +13,7 @@
 Sends a GET request. The probe is `ok` when the status code is below 400.
 
 ```ts
-pf.watch({ protocol: "https", url: "example.com/health", interval: 10000 });
+pf.watch({ protocol: "https", url: "amirvoid12.ir/projects", interval: 10000 });
 ```
 
 Method, headers, body, accepted status codes, a body check and a minimum certificate lifetime are set per target with the `http` field, see [[Monitoring-API]]. Events carry `statusCode` and, for HTTPS, `certDaysLeft`.
@@ -22,7 +22,7 @@ Method, headers, body, accepted status codes, a body check and a minimum certifi
 Opens a TCP connection and measures the time to connect.
 
 ```ts
-pf.watch({ protocol: "tcp", url: "example.com:443" });
+pf.watch({ protocol: "tcp", url: "amirvoid12.ir:443" });
 ```
 
 IPv6 targets are written `[::1]:53`. An invalid `host:port` format gives the error `Invalid host:port format`. A connection that does not open in time gives `TCP connection timeout`.
@@ -42,7 +42,7 @@ UDP is connectionless. A target that silently drops the packet looks the same as
 Resolves A/AAAA records for a hostname.
 
 ```ts
-pf.watch({ protocol: "dns", url: "example.com" });
+pf.watch({ protocol: "dns", url: "amirvoid12.ir" });
 ```
 
 ## ping

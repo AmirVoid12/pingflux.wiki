@@ -6,18 +6,18 @@ The ICMP probe is a small C addon built with N-API. It is ABI-stable, so one com
 
 | File | Role |
 |---|---|
-| `native/src/addon.c` | N-API binding, async work, result object, statistics. Platform independent |
-| `native/src/platform.h` | The `platform_ping()` interface every OS implements |
-| `native/src/ping_posix.c` | Linux **and** macOS backend: send, wait, match replies |
-| `native/src/socket.c` / `socket.h` | Open socket (DGRAM, then RAW), send, receive, timeout, TTL, interface binding. Holds the Linux / Apple differences |
-| `native/src/icmp.c` / `icmp.h` | Build echo packets, parse replies, map ICMP errors to reasons |
-| `native/src/ping_win.c` | Windows backend (`IcmpSendEcho`, `Icmp6SendEcho2`) |
-| `native/test/icmp_test.c` | Unit test for the reply parser |
+| `native/src/binding/addon.c` | N-API binding, async work, result object, statistics. Platform independent |
+| `native/include/platform.h` | The `platform_ping()` interface every OS implements |
+| `native/src/posix/ping_posix.c` | Linux, macOS **and** iOS backend: send, wait, match replies |
+| `native/src/posix/socket.c`, `native/include/socket.h` | Open socket (DGRAM, then RAW), send, receive, timeout, TTL, interface binding. Holds the Linux / Apple differences |
+| `native/src/core/icmp.c`, `native/include/icmp.h` | Build echo packets, parse replies, map ICMP errors to reasons |
+| `native/src/win/ping_win.c` | Windows backend (`IcmpSendEcho`, `Icmp6SendEcho2`) |
+| `native/Makefile`, `native/examples/ping.c` | Standalone C library and example, no Node.js needed |
+| `Package.swift`, `apple/Sources/PingFluxKit/` | Swift package for iOS and macOS, built from the same `core` and `posix` C sources |
+| `test/native/icmp_test.c` | Unit test for the reply parser |
 | `binding.gyp` | node-gyp build configuration per OS |
 | `src/utils/probes/ping.ts` | Loads the addon, detects IP version, humanizes errors |
 | `src/probes/ping.ts` | `pingProbe()` for the monitor and the standalone `ping()` |
-| `scripts/icmp-smoke.js` | Manual check against the real network |
-| `scripts/native-tests.js` | Builds and runs the parser unit test |
 
 ## Where the platform differences live
 
@@ -28,6 +28,7 @@ The ICMP probe is a small C addon built with N-API. It is ABI-stable, so one com
 | ICMPv6 checksum is kernel-computed on Apple | `socket.c` | `IPV6_CHECKSUM` skipped on Apple |
 | Interface binding | `socket.c` | `IP_BOUND_IF` on Apple, `SO_BINDTODEVICE` on Linux |
 | POSIX feature macros hide BSD types on Darwin | `ping_posix.c` | `_POSIX_C_SOURCE` defined on Linux only |
+| RFC 3542 IPv6 API (`IPV6_RECVHOPLIMIT`) is hidden by Apple headers | `socket.c`, `Package.swift` | `__APPLE_USE_RFC_3542`, also set as a compiler flag for SwiftPM |
 | macOS delivers all ICMP to every datagram socket | `ping_posix.c`, `icmp.c` | payload and quoted-request checks |
 
 ## Installing

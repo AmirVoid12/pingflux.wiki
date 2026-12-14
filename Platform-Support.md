@@ -51,7 +51,7 @@ Two ways to use pingflux on iOS 14+ (and macOS 11+ for the Swift package). Neith
 **Swift package.** Add the repository as a Swift package and use `PingFluxKit`. It compiles the same C sources as the Node addon (`native/src/core` and `native/src/posix`) and exposes one async call:
 
 ```swift
-let replies = try await PingFlux.ping("example.com", count: 4)
+let replies = try await PingFlux.ping("amirvoid12.ir", count: 4)
 let viaWifi = try await PingFlux.ping("1.1.1.1", ttl: 64, interface: "en0")
 ```
 
