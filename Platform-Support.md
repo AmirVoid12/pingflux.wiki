@@ -43,3 +43,21 @@ Build requirements when no prebuilt binary matches: Xcode Command Line Tools (`x
 ## Linux
 
 Works as a normal user when `net.ipv4.ping_group_range` covers your group (the default on most modern distributions). Otherwise root or `CAP_NET_RAW` is needed. Details and fixes: [[ICMP-Ping]]. Alpine (musl) needs a build from source because the prebuilt Linux binaries are built for glibc.
+
+## iOS
+
+Two ways to use pingflux on iOS 14+ (and macOS 11+ for the Swift package). Neither needs root.
+
+**Swift package.** Add the repository as a Swift package and use `PingFluxKit`. It compiles the same C sources as the Node addon (`native/src/core` and `native/src/posix`) and exposes one async call:
+
+```swift
+let replies = try await PingFlux.ping("example.com", count: 4)
+let viaWifi = try await PingFlux.ping("1.1.1.1", ttl: 64, interface: "en0")
+```
+
+Each `PingReply` has `sequence`, `ok`, `latencyMs`, `from`, `ttl` and `error`. Pinging devices on the local network needs `NSLocalNetworkUsageDescription` in the app's Info.plist.
+
+**Node on iOS.** The addon also builds for [nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile), so `require("pingflux")` works inside an iOS app like on Linux, macOS and Windows. No Swift code is needed on top of it. iOS suspends a backgrounded app together with its Node.js thread, so monitors pause until the app runs again.
+
+iOS support is new and has not been tested on a device; CI builds the addon for the device and the simulator.
+

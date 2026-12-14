@@ -16,6 +16,7 @@ Sends a GET request. The probe is `ok` when the status code is below 400.
 pf.watch({ protocol: "https", url: "example.com/health", interval: 10000 });
 ```
 
+Method, headers, body, accepted status codes, a body check and a minimum certificate lifetime are set per target with the `http` field, see [[Monitoring-API]]. Events carry `statusCode` and, for HTTPS, `certDaysLeft`.
 ## tcp
 
 Opens a TCP connection and measures the time to connect.
@@ -24,7 +25,7 @@ Opens a TCP connection and measures the time to connect.
 pf.watch({ protocol: "tcp", url: "example.com:443" });
 ```
 
-An invalid `host:port` format gives the error `Invalid host:port format`. A connection that does not open in time gives `TCP connection timeout`.
+IPv6 targets are written `[::1]:53`. An invalid `host:port` format gives the error `Invalid host:port format`. A connection that does not open in time gives `TCP connection timeout`.
 
 ## udp
 
@@ -52,7 +53,7 @@ Raw ICMP echo request, done by a native C addon.
 pf.watch({ protocol: "ping", url: "1.1.1.1" });
 ```
 
-- Linux, macOS and Windows
+- Linux, macOS, Windows and iOS (through nodejs-mobile, see [[Apple-Platforms]])
 - IPv4, IPv6 or a hostname (resolved with the OS resolver before each probe)
 - No root or Administrator rights on macOS and Windows, and on most Linux systems
 - For TTL, hops, loss and jitter use the standalone [[Ping-API]]
