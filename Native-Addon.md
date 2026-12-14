@@ -59,8 +59,8 @@ npm run build
 ## Testing the addon directly
 
 ```bash
-npm run test:native   # C parser unit test
-npm run smoke         # real network
+npm test                       # includes the C parser unit test (test/icmp.test.js)
+npx pingflux ping 1.1.1.1      # real network
 ```
 
 ```js
